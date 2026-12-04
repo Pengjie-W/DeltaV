@@ -251,126 +251,35 @@ The following guides will be published alongside the training code (see [TODO / 
 </p>
 
 <p align="center">
-  <em>Qualitative comparison of multimodal reasoning. Full-image modeling (Base) exhibits inconsistent intermediate visual states, while DeltaV maintains consistent visual representations through visual state updates.</em>
+  <em>Full-image generation can corrupt intermediate visual states; DeltaV preserves visual evidence through incremental updates.</em>
 </p>
 
 ## Benchmark
 
-**StructCoT is the primary benchmark**, with Zebra-CoT as a companion evaluation.
-Scores are final-answer accuracy (%). Overall is the number of correct answers divided by the number of test samples.
+<a id="structcot-leaderboard"></a>
 
-### StructCoT Leaderboard
+### Struct-CoT and Zebra-CoT
 
-**Public test split: 1,400 samples, 7 major categories × 200.** It excludes all
-samples originating from Zebra-CoT. Scores are final-answer accuracy (%).
-[Dataset](https://www.modelscope.cn/datasets/wpj2003/StructCoT) ·
-[Evaluate your model](docs/eval_zebra_struct.md#5-score-predictions) ·
-[Category mapping](docs/eval_zebra_struct.md#readme-category-mapping)
+Selected models; final-answer accuracy (%). Struct-CoT: 1,400 test samples; Zebra-CoT: 1,000.
+[Dataset](https://www.modelscope.cn/datasets/wpj2003/StructCoT) · [Evaluate your model](docs/eval_zebra_struct.md#5-score-predictions) · [Full results](https://arxiv.org/pdf/2607.08434)
 
 <table>
   <thead>
-    <tr><th>Model</th><th>#Param</th><th>Strategy Planning</th><th>Spatial Planning</th><th>Logic</th><th>Math</th><th>Science</th><th>Visual Search</th><th>Jigsaw Restoration</th><th>Overall</th></tr>
+    <tr><th rowspan="2">Model</th><th rowspan="2">#Param</th><th colspan="5">Zebra-CoT</th><th colspan="8">Struct-CoT</th></tr>
+    <tr><th>2D</th><th>3D</th><th>Science</th><th>Strategy</th><th>Overall</th><th>Strategy Planning</th><th>Spatial Planning</th><th>Logic</th><th>Math</th><th>Science</th><th>Visual Search</th><th>Jigsaw Restoration</th><th>Overall</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="10" align="center"><strong><em>Understanding-centric MLLMs</em></strong></td></tr>
-    <tr><td>GPT-5.2</td><td>-</td><td>42.5</td><td>26.0</td><td>39.5</td><td>69.5</td><td>48.0</td><td>83.5</td><td>58.5</td><td>52.5</td></tr>
-    <tr><td>Gemini-3.1-Pro</td><td>-</td><td>72.0</td><td>20.0</td><td>51.0</td><td>70.5</td><td>52.0</td><td>81.5</td><td>64.0</td><td>58.7</td></tr>
-    <tr><td>Gemini-3.0-Flash</td><td>-</td><td>51.5</td><td>22.0</td><td>38.5</td><td>67.5</td><td>45.5</td><td>84.5</td><td>58.0</td><td>52.5</td></tr>
-    <tr><td>Qwen3-VL</td><td>2B</td><td>2.5</td><td>14.0</td><td>3.5</td><td>34.0</td><td>23.5</td><td>83.5</td><td>35.5</td><td>28.1</td></tr>
-    <tr><td>Qwen3-VL</td><td>8B</td><td>19.0</td><td>17.0</td><td>10.5</td><td><strong>53.5</strong></td><td>35.0</td><td>81.0</td><td>44.5</td><td>37.2</td></tr>
-    <tr><td>InternVL3.5</td><td>2B</td><td>10.0</td><td>21.0</td><td>20.0</td><td>27.5</td><td>35.0</td><td>77.0</td><td>41.5</td><td>33.1</td></tr>
-    <tr><td>InternVL3.5</td><td>8B</td><td>3.5</td><td>23.5</td><td>18.5</td><td>31.5</td><td>33.5</td><td>77.0</td><td>39.5</td><td>32.4</td></tr>
-    <tr><td>Qwen2.5-VL</td><td>72B</td><td>14.5</td><td>23.5</td><td>28.0</td><td>43.5</td><td><strong>38.5</strong></td><td>83.5</td><td>50.0</td><td>40.2</td></tr>
-    <tr><td colspan="10" align="center"><strong><em>General ULMMs</em></strong></td></tr>
-    <tr><td>Chameleon</td><td>7B</td><td>5.0</td><td>9.0</td><td>5.0</td><td>8.5</td><td>6.5</td><td>23.5</td><td>13.0</td><td>10.1</td></tr>
-    <tr><td>Anole</td><td>7B</td><td>5.5</td><td>8.5</td><td>5.0</td><td>6.0</td><td>7.0</td><td>20.5</td><td>12.0</td><td>9.2</td></tr>
-    <tr><td>Janus-Pro</td><td>1B</td><td>6.0</td><td>10.5</td><td>9.5</td><td>10.5</td><td>14.5</td><td>74.0</td><td>29.0</td><td>22.0</td></tr>
-    <tr><td>Janus-Pro</td><td>7B</td><td>4.0</td><td>10.0</td><td>17.0</td><td>7.5</td><td>17.0</td><td>73.5</td><td>32.5</td><td>23.1</td></tr>
-    <tr><td>OmniGen2</td><td>7B</td><td>0.5</td><td>14.0</td><td>3.5</td><td>16.5</td><td>16.5</td><td>78.0</td><td>30.5</td><td>22.8</td></tr>
-    <tr><td>Bagel</td><td>14B</td><td>15.5</td><td>21.5</td><td>16.0</td><td>37.5</td><td>35.5</td><td>82.0</td><td>44.0</td><td>36.0</td></tr>
-    <tr><td>Emu3.5</td><td>34B</td><td>3.5</td><td>28.5</td><td>4.0</td><td>17.0</td><td>15.0</td><td>23.0</td><td>21.5</td><td>16.1</td></tr>
-    <tr><td colspan="10" align="center"><strong><em>Latent Interleaved Reasoning Models</em></strong></td></tr>
-    <tr><td>Monet</td><td>7B</td><td>0.5</td><td>27.5</td><td>22.5</td><td>18.0</td><td>30.0</td><td>80.0</td><td>37.0</td><td>30.8</td></tr>
-    <tr><td>Mirage</td><td>8B</td><td>1.0</td><td>19.0</td><td>3.5</td><td>28.5</td><td>22.5</td><td>12.5</td><td>25.0</td><td>16.0</td></tr>
-    <tr><td>VPT-Det</td><td>2B</td><td>8.0</td><td>28.0</td><td>9.5</td><td>13.5</td><td>21.0</td><td>79.5</td><td>39.0</td><td>28.4</td></tr>
-    <tr><td colspan="10" align="center"><strong><em>Explicit Interleaved Reasoning ULMMs</em></strong></td></tr>
-    <tr><td>Bagel-Zebra-CoT</td><td>14B</td><td>9.0</td><td>15.0</td><td>20.5</td><td>29.0</td><td>31.5</td><td><strong>88.5</strong></td><td>46.0</td><td>34.2</td></tr>
-    <tr><td>ThinkMorph</td><td>14B</td><td>20.0</td><td>19.5</td><td>28.0</td><td>42.0</td><td>26.5</td><td>81.5</td><td>46.5</td><td>37.7</td></tr>
-    <tr><td><strong>DeltaV</strong> <a href="https://huggingface.co/wpj20000/DeltaV-2B">[Weight]</a></td><td><strong>2B</strong></td><td><strong>50.0</strong></td><td><strong>42.0</strong></td><td><strong>66.0</strong></td><td>35.0</td><td>38.0</td><td>85.5</td><td><strong>56.5</strong></td><td><strong>53.3</strong></td></tr>
+    <tr><td>GPT-5.2</td><td>-</td><td>71.6</td><td>20.8</td><td>53.2</td><td>56.4</td><td>50.5</td><td>42.5</td><td>26.0</td><td>39.5</td><td>69.5</td><td>48.0</td><td>83.5</td><td>58.5</td><td>52.5</td></tr>
+    <tr><td>Gemini-3.1-Pro</td><td>-</td><td>74.0</td><td>18.0</td><td>68.8</td><td>58.0</td><td>54.7</td><td>72.0</td><td>20.0</td><td>51.0</td><td>70.5</td><td>52.0</td><td>81.5</td><td>64.0</td><td>58.7</td></tr>
+    <tr><td>Qwen3-VL</td><td>2B</td><td>42.8</td><td>10.4</td><td>14.8</td><td>4.8</td><td>18.2</td><td>2.5</td><td>14.0</td><td>3.5</td><td>34.0</td><td>23.5</td><td>83.5</td><td>35.5</td><td>28.1</td></tr>
+    <tr><td>Qwen3-VL</td><td>8B</td><td>50.8</td><td>14.0</td><td>41.2</td><td>17.2</td><td>30.8</td><td>19.0</td><td>17.0</td><td>10.5</td><td>53.5</td><td>35.0</td><td>81.0</td><td>44.5</td><td>37.2</td></tr>
+    <tr><td>InternVL3.5</td><td>8B</td><td>33.2</td><td>10.4</td><td>25.2</td><td>18.4</td><td>21.8</td><td>3.5</td><td>23.5</td><td>18.5</td><td>31.5</td><td>33.5</td><td>77.0</td><td>39.5</td><td>32.4</td></tr>
+    <tr><td>Bagel</td><td>14B</td><td>44.0</td><td>10.4</td><td>32.4</td><td>14.4</td><td>25.3</td><td>15.5</td><td>21.5</td><td>16.0</td><td>37.5</td><td>35.5</td><td>82.0</td><td>44.0</td><td>36.0</td></tr>
+    <tr><td>Monet</td><td>7B</td><td>52.0</td><td>12.4</td><td>15.6</td><td>23.2</td><td>25.8</td><td>0.5</td><td>27.5</td><td>22.5</td><td>18.0</td><td>30.0</td><td>80.0</td><td>37.0</td><td>30.8</td></tr>
+    <tr><td>ThinkMorph</td><td>14B</td><td>47.2</td><td>11.2</td><td>24.4</td><td>18.0</td><td>25.2</td><td>20.0</td><td>19.5</td><td>28.0</td><td>42.0</td><td>26.5</td><td>81.5</td><td>46.5</td><td>37.7</td></tr>
+    <tr><td><strong>DeltaV</strong></td><td><strong>2B</strong></td><td><strong>67.2</strong></td><td><strong>18.4</strong></td><td><strong>25.2</strong></td><td><strong>36.0</strong></td><td><strong>36.7</strong></td><td><strong>50.0</strong></td><td><strong>42.0</strong></td><td><strong>66.0</strong></td><td><strong>35.0</strong></td><td><strong>38.0</strong></td><td><strong>85.5</strong></td><td><strong>56.5</strong></td><td><strong>53.3</strong></td></tr>
   </tbody>
 </table>
-
-### Zebra-CoT Leaderboard
-
-**Public test split: 1,000 samples, 4 major categories × 250 (18 fine-grained tasks).**
-Use the original `config` categories, not the shared image-directory categories.
-Scores are final-answer accuracy (%); use `--benchmark zebracot` to evaluate.
-
-<table>
-  <thead>
-    <tr><th>Model</th><th>#Param</th><th>2D</th><th>3D</th><th>Science</th><th>Strategy</th><th>Overall</th></tr>
-  </thead>
-  <tbody>
-    <tr><td colspan="7" align="center"><strong><em>Understanding-centric MLLMs</em></strong></td></tr>
-    <tr><td>GPT-5.2</td><td>-</td><td>71.6</td><td>20.8</td><td>53.2</td><td>56.4</td><td>50.5</td></tr>
-    <tr><td>Gemini-3.1-Pro</td><td>-</td><td>74.0</td><td>18.0</td><td>68.8</td><td>58.0</td><td>54.7</td></tr>
-    <tr><td>Gemini-3.0-Flash</td><td>-</td><td>69.2</td><td>18.4</td><td>65.6</td><td>53.6</td><td>51.7</td></tr>
-    <tr><td>Qwen3-VL</td><td>2B</td><td>42.8</td><td>10.4</td><td>14.8</td><td>4.8</td><td>18.2</td></tr>
-    <tr><td>Qwen3-VL</td><td>8B</td><td>50.8</td><td>14.0</td><td><strong>41.2</strong></td><td>17.2</td><td>30.8</td></tr>
-    <tr><td>InternVL3.5</td><td>2B</td><td>31.2</td><td>10.4</td><td>16.8</td><td>20.0</td><td>19.6</td></tr>
-    <tr><td>InternVL3.5</td><td>8B</td><td>33.2</td><td>10.4</td><td>25.2</td><td>18.4</td><td>21.8</td></tr>
-    <tr><td>Qwen2.5-VL</td><td>72B</td><td>43.2</td><td>18.0</td><td>25.2</td><td>28.4</td><td>28.7</td></tr>
-    <tr><td colspan="7" align="center"><strong><em>General ULMMs</em></strong></td></tr>
-    <tr><td>Chameleon</td><td>7B</td><td>19.6</td><td>3.2</td><td>6.4</td><td>11.2</td><td>10.1</td></tr>
-    <tr><td>Anole</td><td>7B</td><td>14.0</td><td>2.0</td><td>5.6</td><td>10.4</td><td>8.0</td></tr>
-    <tr><td>Janus-Pro</td><td>1B</td><td>31.2</td><td>4.8</td><td>4.8</td><td>18.0</td><td>14.7</td></tr>
-    <tr><td>Janus-Pro</td><td>7B</td><td>34.0</td><td>9.2</td><td>8.8</td><td>22.4</td><td>18.6</td></tr>
-    <tr><td>OmniGen2</td><td>7B</td><td>27.2</td><td>1.2</td><td>11.6</td><td>11.2</td><td>12.8</td></tr>
-    <tr><td>Bagel</td><td>14B</td><td>44.0</td><td>10.4</td><td>32.4</td><td>14.4</td><td>25.3</td></tr>
-    <tr><td>Emu3.5</td><td>34B</td><td>12.4</td><td>3.2</td><td>6.4</td><td>9.6</td><td>7.9</td></tr>
-    <tr><td colspan="7" align="center"><strong><em>Latent Interleaved Reasoning Models</em></strong></td></tr>
-    <tr><td>Monet</td><td>7B</td><td>52.0</td><td>12.4</td><td>15.6</td><td>23.2</td><td>25.8</td></tr>
-    <tr><td>Mirage</td><td>8B</td><td>3.2</td><td>2.0</td><td>9.2</td><td>10.8</td><td>6.3</td></tr>
-    <tr><td>VPT-Det</td><td>2B</td><td>38.4</td><td>1.6</td><td>6.0</td><td>22.4</td><td>17.1</td></tr>
-    <tr><td colspan="7" align="center"><strong><em>Explicit Interleaved Reasoning ULMMs</em></strong></td></tr>
-    <tr><td>Bagel-Zebra-CoT</td><td>14B</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-    <tr><td>ThinkMorph</td><td>14B</td><td>47.2</td><td>11.2</td><td>24.4</td><td>18.0</td><td>25.2</td></tr>
-    <tr><td><strong>DeltaV</strong> <a href="https://huggingface.co/wpj20000/DeltaV-2B">[Weight]</a></td><td><strong>2B</strong></td><td><strong>67.2</strong></td><td><strong>18.4</strong></td><td>25.2</td><td><strong>36.0</strong></td><td><strong>36.7</strong></td></tr>
-  </tbody>
-</table>
-
-### External Multimodal Reasoning and Understanding Evaluation
-
-<table>
-  <thead>
-    <tr><th>Model</th><th>#Param</th><th>VStar</th><th>EMMA</th><th>ChartQA</th><th>VisuLogic</th><th>MMBench</th><th>MME-P</th></tr>
-  </thead>
-  <tbody>
-    <tr><td colspan="8" align="center"><strong><em>Understanding-centric MLLMs</em></strong></td></tr>
-    <tr><td>Qwen3-VL</td><td>2B</td><td>71.7</td><td>21.6</td><td>77.3</td><td>11.5</td><td>77.5</td><td>1481.6</td></tr>
-    <tr><td>Qwen3-VL</td><td>8B</td><td>83.8</td><td>30.5</td><td>83.4</td><td>22.5</td><td>85.8</td><td>1729.0</td></tr>
-    <tr><td>InternVL3.5</td><td>2B</td><td>68.1</td><td>10.1</td><td>80.8</td><td>26.0</td><td>78.2</td><td>1552.0</td></tr>
-    <tr><td>InternVL3.5</td><td>8B</td><td>69.1</td><td>15.2</td><td>86.3</td><td>29.7</td><td>82.7</td><td>1687.6</td></tr>
-    <tr><td colspan="8" align="center"><strong><em>General ULMMs</em></strong></td></tr>
-    <tr><td>Chameleon</td><td>7B</td><td>32.5</td><td>8.6</td><td>4.0</td><td>4.5</td><td>6.5</td><td>573.4</td></tr>
-    <tr><td>Anole</td><td>7B</td><td>34.0</td><td>6.7</td><td>3.8</td><td>3.7</td><td>5.8</td><td>510.8</td></tr>
-    <tr><td>Janus-Pro</td><td>1B</td><td>43.5</td><td>19.2</td><td>37.9</td><td>25.0</td><td>60.2</td><td>1397.5</td></tr>
-    <tr><td>Janus-Pro</td><td>7B</td><td>39.3</td><td>21.6</td><td>44.0</td><td>17.5</td><td>66.7</td><td>1509.4</td></tr>
-    <tr><td>OmniGen2</td><td>7B</td><td>41.4</td><td>14.7</td><td>14.3</td><td>0.1</td><td>76.4</td><td>1588.1</td></tr>
-    <tr><td>Bagel</td><td>14B</td><td>70.2</td><td>28.7</td><td>79.8</td><td>28.9</td><td>83.8</td><td>1664.7</td></tr>
-    <tr><td>Emu3.5</td><td>34B</td><td>-</td><td>-</td><td>5.6</td><td>11.4</td><td>10.9</td><td>808.9</td></tr>
-    <tr><td colspan="8" align="center"><strong><em>Latent Interleaved Reasoning Models</em></strong></td></tr>
-    <tr><td>Monet</td><td>7B</td><td>75.9</td><td>22.0</td><td>52.0</td><td>10.6</td><td>71.9</td><td>1636.6</td></tr>
-    <tr><td>Mirage</td><td>8B</td><td>13.6</td><td>14.0</td><td>2.8</td><td>0.4</td><td>12.1</td><td>549.3</td></tr>
-    <tr><td>VPT-Det</td><td>2B</td><td>43.5</td><td>20.1</td><td>19.1</td><td>25.6</td><td>73.3</td><td>1516.5</td></tr>
-    <tr><td colspan="8" align="center"><strong><em>Explicit Interleaved Reasoning ULMMs</em></strong></td></tr>
-    <tr><td>Bagel-Zebra-CoT</td><td>14B</td><td>64.9</td><td>20.6</td><td>42.1</td><td>0.0</td><td>74.6</td><td>1647.0</td></tr>
-    <tr><td>ThinkMorph</td><td>14B</td><td>64.4</td><td>22.4</td><td>85.0</td><td>6.5</td><td>78.0</td><td>1477.4</td></tr>
-    <tr><td><strong>DeltaV</strong> <a href="https://huggingface.co/wpj20000/DeltaV-2B">[Weight]</a></td><td><strong>2B</strong></td><td>74.9</td><td>25.4</td><td>77.8</td><td>26.5</td><td>78.5</td><td>1525.5</td></tr>
-  </tbody>
-</table>
-
-VStar, EMMA, ChartQA, and VisuLogic are grouped as multimodal reasoning benchmarks, while MMBench and MME-P are grouped as multimodal understanding benchmarks.
 
 ## Acknowledgements
 
