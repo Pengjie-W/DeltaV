@@ -71,3 +71,11 @@
     padding: 0.62rem 0.68rem;
   }
 }
+
+#benchmark .vimo-model-group td {
+  background: #f8fafc;
+  border-top: 1px solid #d1d5db;
+  text-align: center;
+  font-weight: 600;
+  font-style: italic;
+}
