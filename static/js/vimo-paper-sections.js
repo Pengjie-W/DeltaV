@@ -164,10 +164,37 @@
     return replaceRange(start, end, buildEmergingSection());
   }
 
+  function installDatasetSection() {
+    if (document.querySelector("#vimo-dataset-section")) return true;
+    const method = document.querySelector("#vimo-method-section");
+    if (!method) return false;
+
+    const section = el("section", "vimo-paper-section");
+    section.id = "vimo-dataset-section";
+    section.appendChild(buildHeading("Struct-CoT"));
+    const figure = buildFigure({
+      src: "/static/media/structcot-overview.png",
+      alt: "Struct-CoT dataset comparison and task distribution",
+      caption: "Struct-CoT compared with existing interleaved reasoning datasets, with 44 task domains across seven categories."
+    });
+    const image = figure.querySelector("img");
+    const link = el("a");
+    link.setAttribute("href", "/static/media/structcot-overview.png");
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.setAttribute("aria-label", "View the Struct-CoT overview at full resolution");
+    image.replaceWith(link);
+    link.appendChild(image);
+    section.appendChild(figure);
+    method.insertAdjacentElement("afterend", section);
+    return true;
+  }
+
   function installPaperSections() {
     const methodReady = installMethodSection();
     const emergingReady = installEmergingSection();
-    return methodReady && emergingReady;
+    const datasetReady = installDatasetSection();
+    return methodReady && emergingReady && datasetReady;
   }
 
   function start() {
