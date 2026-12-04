@@ -27,6 +27,16 @@ DeltaV is a unified large multimodal model (ULMM) designed to think with visual 
 
 This repository releases the **DeltaV-2B ULMM**, the **VU-Tok tokenizer**, inference scripts, and model-independent **StructCoT / Zebra-CoT benchmark evaluation**. The [StructCoT dataset](https://www.modelscope.cn/datasets/wpj2003/StructCoT) includes training data and separate public test splits; [evaluation requires only the test portion](docs/eval_zebra_struct.md#2-download-only-the-evaluation-data).
 
+## Struct-CoT
+
+<p align="center">
+  <img src="docs/assets/structcot_overview.png" alt="Struct-CoT dataset comparison and task distribution" width="100%">
+</p>
+
+<p align="center">
+  <em>Struct-CoT compared with existing interleaved reasoning datasets, with 44 task domains across seven categories.</em>
+</p>
+
 ## DeltaV Workflow
 
 https://github.com/user-attachments/assets/724b2ff7-279a-4139-a9a0-de734014431d
