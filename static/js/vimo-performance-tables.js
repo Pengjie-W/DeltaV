@@ -7,77 +7,41 @@
     { key: "zscience", label: "Science", group: "Zebra-CoT" },
     { key: "zstrategy", label: "Strategy", group: "Zebra-CoT" },
     { key: "zoverall", label: "Overall", group: "Zebra-CoT" },
-    { key: "sstrategy", label: "Strategy Planning", group: "StructCoT" },
-    { key: "sspatial", label: "Spatial Planning", group: "StructCoT" },
-    { key: "slogic", label: "Logic", group: "StructCoT" },
-    { key: "smath", label: "Math", group: "StructCoT" },
-    { key: "sscience", label: "Science", group: "StructCoT" },
-    { key: "svisual", label: "Visual Search", group: "StructCoT" },
-    { key: "sjigsaw", label: "Jigsaw Restoration", group: "StructCoT" },
-    { key: "soverall", label: "Overall", group: "StructCoT" }
+    { key: "sstrategy", label: "Strategy Planning", group: "Struct-CoT" },
+    { key: "sspatial", label: "Spatial Planning", group: "Struct-CoT" },
+    { key: "slogic", label: "Logic", group: "Struct-CoT" },
+    { key: "smath", label: "Math", group: "Struct-CoT" },
+    { key: "sscience", label: "Science", group: "Struct-CoT" },
+    { key: "svisual", label: "Visual Search", group: "Struct-CoT" },
+    { key: "sjigsaw", label: "Jigsaw Restoration", group: "Struct-CoT" },
+    { key: "soverall", label: "Overall", group: "Struct-CoT" }
   ];
 
   const reasoningRows = [
-    ["GPT-5.2", "-", "67.6", "19.3", "73.3", "54.4", "53.7", "43.1", "33.8", "42.1", "76.3", "50.4", "87.0", "57.1", "55.7"],
-    ["Gemini-3.1 Pro", "-", "68.7", "19.0", "83.3", "60.4", "57.9", "71.6", "28.2", "50.2", "78.3", "55.0", "79.4", "65.3", "61.1"],
-    ["Gemini 3.0 Flash", "-", "66.5", "19.4", "78.4", "54.5", "54.7", "55.0", "33.3", "44.8", "74.8", "48.4", "83.6", "64.9", "57.8"],
-    ["Qwen3-VL", "2B", "44.3", "13.2", "30.3", "9.2", "24.3", "3.4", "31.4", "4.6", "41.4", "29.4", "80.8", "39.3", "32.9"],
-    ["Qwen3-VL", "8B", "50.7", "16.9", "56.0", "22.7", "36.6", "21.6", "25.4", "13.1", "59.3", "39.3", "83.8", "46.5", "41.3"],
-    ["InternVL3.5", "8B", "29.7", "11.4", "48.9", "19.8", "27.5", "6.9", "36.3", "17.5", "36.1", "32.0", "75.8", "41.0", "35.1"],
-    ["Qwen2.5-VL", "72B", "43.2", "17.3", "50.1", "25.8", "34.1", "14.8", "34.4", "31.4", "48.0", "36.5", "84.9", "47.0", "42.4"],
-    ["Chameleon", "7B", "13.3", "3.0", "5.2", "9.9", "7.9", "5.6", "12.5", "4.1", "9.1", "13.1", "23.5", "14.4", "11.8", "group-start"],
-    ["Anole", "7B", "10.8", "2.8", "4.8", "8.5", "6.7", "5.4", "0.1", "3.8", "8.9", "12.8", "16.8", "11.4", "9.9"],
-    ["Janus-pro", "7B", "31.7", "7.7", "11.5", "18.0", "17.2", "4.3", "24.4", "13.4", "16.6", "12.0", "74.6", "33.9", "25.6"],
-    ["OmniGen2", "7B", "26.5", "1.3", "9.6", "9.7", "11.8", "0.6", "25.3", "1.5", "8.4", "10.1", "78.1", "28.5", "21.8"],
-    ["EMU3.5", "34B", "10.1", "3.6", "8.6", "11.8", "8.5", "2.8", "29.1", "4.6", "19.3", "15.6", "21.1", "18.8", "15.9"],
-    ["ThinkMorph", "7B", "43.0", "11.6", "31.4", "22.9", "27.2", "21.4", "19.5", "26.4", "43.4", "26.0", "84.1", "49.9", "38.7", "group-start"],
-    ["DeltaV", "2B", "78.9", "20.0", "41.1", "38.3", "44.6", "16.4", "53.0", "66.0", "30.1", "45.6", "84.3", "62.6", "51.1", "vimo"]
+    ["GPT-5.2", "-", "71.6", "20.8", "53.2", "56.4", "50.5", "42.5", "26.0", "39.5", "69.5", "48.0", "83.5", "58.5", "52.5"],
+    ["Gemini-3.1-Pro", "-", "74.0", "18.0", "68.8", "58.0", "54.7", "72.0", "20.0", "51.0", "70.5", "52.0", "81.5", "64.0", "58.7"],
+    ["Qwen3-VL", "2B", "42.8", "10.4", "14.8", "4.8", "18.2", "2.5", "14.0", "3.5", "34.0", "23.5", "83.5", "35.5", "28.1"],
+    ["Qwen3-VL", "8B", "50.8", "14.0", "41.2", "17.2", "30.8", "19.0", "17.0", "10.5", "53.5", "35.0", "81.0", "44.5", "37.2"],
+    ["InternVL3.5", "8B", "33.2", "10.4", "25.2", "18.4", "21.8", "3.5", "23.5", "18.5", "31.5", "33.5", "77.0", "39.5", "32.4"],
+    ["Bagel", "14B", "44.0", "10.4", "32.4", "14.4", "25.3", "15.5", "21.5", "16.0", "37.5", "35.5", "82.0", "44.0", "36.0"],
+    ["Monet", "7B", "52.0", "12.4", "15.6", "23.2", "25.8", "0.5", "27.5", "22.5", "18.0", "30.0", "80.0", "37.0", "30.8"],
+    ["ThinkMorph", "14B", "47.2", "11.2", "24.4", "18.0", "25.2", "20.0", "19.5", "28.0", "42.0", "26.5", "81.5", "46.5", "37.7"],
+    ["DeltaV", "2B", "67.2", "18.4", "25.2", "36.0", "36.7", "50.0", "42.0", "66.0", "35.0", "38.0", "85.5", "56.5", "53.3", "vimo"]
   ];
 
-  const understandingColumns = [
-    { key: "model", label: "Model" },
-    { key: "params", label: "#Param" },
-    { key: "vstar", label: "VStar" },
-    { key: "emma", label: "EMMA" },
-    { key: "m3cot", label: "M3CoT" },
-    { key: "mmep", label: "MME-P" },
-    { key: "mmbench", label: "MMBench" },
-    { key: "mathvista", label: "MathVista" },
-    { key: "mmvp", label: "MMVP" },
-    { key: "visulogic", label: "VisuLogic" }
-  ];
+  const understandingColumns = [{"key": "model", "label": "Model"}, {"key": "params", "label": "#Param"}, {"key": "vstar", "label": "VStar"}, {"key": "emma", "label": "EMMA"}, {"key": "chartqa", "label": "ChartQA"}, {"key": "visulogic", "label": "VisuLogic"}, {"key": "mmbench", "label": "MMBench"}, {"key": "mmep", "label": "MME-P"}];
 
   const understandingRows = [
-    ["Chameleon", "7B", "32.5", "8.6", "16.1", "530", "6.0", "21.7", "4.7", "4.5"],
-    ["Anole", "7B", "34.0", "6.6", "15.8", "508", "6.2", "22.5", "6.7", "3.7"],
-    ["Janus-pro", "1B", "43.5", "18.9", "45.9", "1398", "60.2", "37.6", "39.3", "25.0"],
-    ["Janus-pro", "7B", "39.3", "21.5", "49.1", "1509", "66.7", "42.7", "34.7", "17.5"],
-    ["OmniGen2", "7B", "41.4", "14.7", "50.3", "1588", "76.1", "60.2", "35.3", "0.1"],
-    ["EMU3.5", "34B", "-", "-", "-", "791", "13.7", "28.3", "16.7", "11.4"],
-    ["Qwen3-VL", "2B", "71.7", "22.2", "53.0", "1482", "77.1", "61.1", "45.0", "11.5"],
-    ["Qwen3-VL", "8B", "83.7", "30.6", "61.2", "1729", "85.2", "77.6", "59.3", "22.5"],
-    ["InternVL3.5", "2B", "68.1", "12.7", "51.3", "1552", "78.2", "60.8", "48.7", "26.0"],
-    ["InternVL3.5", "8B", "69.1", "16.6", "59.9", "1688", "82.7", "74.1", "57.3", "29.7"],
-    ["ThinkMorph", "7B", "64.4", "22.4", "48.8", "1478", "78.2", "67.8", "8.6", "6.5", "group-start"],
-    ["DeltaV", "2B", "76.4", "26.4", "54.5", "1555", "82.3", "69.3", "51.3", "23.5", "vimo"]
+    ["Qwen3-VL", "2B", "71.7", "21.6", "77.3", "11.5", "77.5", "1481.6"],
+    ["Qwen3-VL", "8B", "83.8", "30.5", "83.4", "22.5", "85.8", "1729.0"],
+    ["InternVL3.5", "8B", "69.1", "15.2", "86.3", "29.7", "82.7", "1687.6"],
+    ["Bagel", "14B", "70.2", "28.7", "79.8", "28.9", "83.8", "1664.7"],
+    ["Monet", "7B", "75.9", "22.0", "52.0", "10.6", "71.9", "1636.6"],
+    ["ThinkMorph", "14B", "64.4", "22.4", "85.0", "6.5", "78.0", "1477.4"],
+    ["DeltaV", "2B", "74.9", "25.4", "77.8", "26.5", "78.5", "1525.5", "vimo"]
   ];
 
-  const reasoningBest = new Set([
-    "DeltaV|2B|z2d",
-    "DeltaV|2B|z3d",
-    "Qwen3-VL|8B|zscience",
-    "DeltaV|2B|zstrategy",
-    "DeltaV|2B|zoverall",
-    "Qwen3-VL|8B|sstrategy",
-    "DeltaV|2B|sspatial",
-    "DeltaV|2B|slogic",
-    "Qwen3-VL|8B|smath",
-    "DeltaV|2B|sscience",
-    "Qwen2.5-VL|72B|svisual",
-    "DeltaV|2B|sjigsaw",
-    "DeltaV|2B|soverall"
-  ]);
-
+  const reasoningBest = new Set();
   const understandingBest = new Set();
 
   function el(tag, className, text) {
@@ -125,7 +89,7 @@
     zebraHead.colSpan = 5;
     groupRow.appendChild(zebraHead);
 
-    const structHead = el("th", "", "StructCoT");
+    const structHead = el("th", "", "Struct-CoT");
     structHead.scope = "colgroup";
     structHead.colSpan = 8;
     groupRow.appendChild(structHead);
@@ -212,11 +176,11 @@
         grouped: true,
         bestCells: reasoningBest
       }),
-      "Note: StructCoT excludes image editing data because editing examples are not included in its evaluated tasks."
+      "Selected models; final-answer accuracy (%). Struct-CoT: 1,400 test samples; Zebra-CoT: 1,000."
     ));
 
     container.appendChild(buildTableBlock(
-      "Multimodal Understanding",
+      "External Reasoning and Understanding",
       buildTable({
         columns: understandingColumns,
         rows: understandingRows,

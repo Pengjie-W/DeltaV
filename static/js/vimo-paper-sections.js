@@ -1,40 +1,19 @@
 (function () {
   const methodText = [
-    "DeltaV treats multimodal reasoning as a sequence of text steps and visual state updates. The first image provides the base visual state; later steps add compact visual update tokens instead of regenerating full images.",
-    "TSIM-Tok measures how much the visual state changes, and the TSIM Router assigns an adaptive token budget. Minor changes use fewer tokens, while complex transitions keep enough detail for reconstruction and reasoning."
+    "DeltaV interleaves textual reasoning with an initial visual state and compact, history-conditioned visual updates encoded by VU-Tok.",
+    "VU-Router assigns training budgets from temporal visual variation and reconstruction gains. At inference, DeltaV generates each update until a visual end token; intermediate images can be decoded for visualization."
   ];
 
   const reasoningAblation = {
-    columns: ["Setting", "2D Reasoning", "3D Reasoning", "Scientific Reasoning", "Strategic Reasoning", "Overall"],
+    columns: ["Setting", "Zebra-CoT", "Struct-CoT", "VStar", "EMMA", "ChartQA", "VisuLogic", "Avg.", "MMBench", "MME-P"],
     rows: [
-      ["Text-Only", "51.2", "64.1", "45.0", "40.4", "50.1"],
-      ["FullMod 144", "46.6", "59.5", "46.1", "40.7", "48.2"],
-      ["IncMod w/ Fixed Budget 144", "51.3", "59.7", "45.4", "42.0", "49.6"],
-      ["IncMod w/ TSIM Router 64", "48.8", "64.9", "47.5", "43.9", "51.2"]
+      ["Qwen3-VL-2B", "18.2", "28.1", "71.7", "21.6", "77.3", "11.5", "38.1", "77.5", "1481.6"],
+      ["Text-only", "33.6", "47.1", "70.7", "23.9", "49.6", "23.1", "41.3", "77.6", "1462.1"],
+      ["Latent", "36.3", "44.6", "67.5", "20.9", "71.3", "24.9", "44.3", "74.7", "1432.0"],
+      ["Full-image", "32.3", "47.4", "71.2", "24.5", "75.7", "19.9", "45.2", "78.2", "1498.0"],
+      ["Visual-update (DeltaV)", "36.7", "53.3", "74.9", "25.4", "77.8", "26.5", "49.1", "78.5", "1525.5"]
     ],
-    best: new Set([
-      "IncMod w/ Fixed Budget 144|2D Reasoning",
-      "IncMod w/ TSIM Router 64|3D Reasoning",
-      "IncMod w/ TSIM Router 64|Scientific Reasoning",
-      "IncMod w/ TSIM Router 64|Strategic Reasoning",
-      "IncMod w/ TSIM Router 64|Overall"
-    ])
-  };
-
-  const benchmarkAblation = {
-    columns: ["Setting", "MMVP", "MM-Vet", "MathVista", "ChartQA", "LogicVista", "BLINK", "EMMA"],
-    rows: [
-      ["Text-Only", "0.73/0.48", "47.3", "66.0", "80.4", "35.8", "48.9", "23.9"],
-      ["IncMod w/ TSIM Router", "0.73/0.48", "51.6 (4.3\u2191)", "67.1 (1.1\u2191)", "81.2 (0.8\u2191)", "36.3 (0.5\u2191)", "52.0 (3.1\u2191)", "25.9 (2.0\u2191)"]
-    ],
-    best: new Set([
-      "IncMod w/ TSIM Router|MM-Vet",
-      "IncMod w/ TSIM Router|MathVista",
-      "IncMod w/ TSIM Router|ChartQA",
-      "IncMod w/ TSIM Router|LogicVista",
-      "IncMod w/ TSIM Router|BLINK",
-      "IncMod w/ TSIM Router|EMMA"
-    ])
+    best: new Set(["Zebra-CoT", "Struct-CoT", "VStar", "EMMA", "ChartQA", "VisuLogic", "Avg.", "MMBench", "MME-P"].map((column) => "Visual-update (DeltaV)|" + column))
   };
 
   function clean(text) {
@@ -144,14 +123,14 @@
 
     const copy = el("div", "vimo-paper-copy");
     methodText.forEach((paragraph) => copy.appendChild(el("p", "", paragraph)));
-    copy.appendChild(el("div", "vimo-paper-equation", "Y = {Z0, X1, \u0394Z1, X2, \u0394Z2, ...}"));
+    copy.appendChild(el("div", "vimo-paper-equation", "Y = {Z0, X0, \u0394Z1, X1, \u0394Z2, ...}"));
     section.appendChild(copy);
 
     section.appendChild(buildFigure({
       className: "vimo-method-figure",
-      src: "/static/media/vimo-method.png",
+      src: "/static/media/vimo-method.png?v=20261204",
       alt: "Overview of DeltaV visual state update modeling",
-      caption: "DeltaV represents visual reasoning as a base visual state followed by compact updates. TSIM-Tok produces variation-aware tokens, and the TSIM Router assigns the token budget."
+      caption: "VU-Tok encodes the initial visual state and subsequent updates. DeltaV generates text and visual updates autoregressively."
     }));
 
     return section;
@@ -162,27 +141,10 @@
     section.id = "vimo-emerging-section";
     section.appendChild(buildHeading("Analysis"));
 
-    const copy = el("div", "vimo-paper-copy");
-    copy.appendChild(el("p", "", "Compact visual updates preserve reconstruction quality with fewer visual tokens and improve multimodal reasoning over full-image modeling."));
-    section.appendChild(copy);
-
-    section.appendChild(buildFigure({
-      className: "vimo-effectiveness-figure vimo-paper-wide",
-      src: "/static/media/vimo-effectiveness.png",
-      alt: "Comparison of full-image modeling and incremental modeling under different token budgets",
-      caption: "Image reconstruction under different token budgets. FullMod generates full images; IncMod predicts incremental visual updates."
-    }));
-
     section.appendChild(buildTableBlock(
-      "Incremental Visual Modeling for Reasoning",
+      "Comparison of Reasoning Paradigms",
       reasoningAblation,
-      "Evaluated on Zebra-CoT. FullMod generates full images; IncMod predicts visual updates."
-    ));
-
-    section.appendChild(buildTableBlock(
-      "Text-Only vs. DeltaV Visual-Update Training",
-      benchmarkAblation,
-      "Same initialization, dataset, and 30K training steps."
+      "Fine-tuned variants share initialization, training data, and training steps. Avg.: six reasoning benchmarks."
     ));
 
     return section;

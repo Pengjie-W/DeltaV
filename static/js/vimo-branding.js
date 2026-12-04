@@ -1,6 +1,6 @@
 (function () {
   const fullTitle = "DeltaV: Thinking with Visual State Updates in Unified Large Multimodal Models";
-  const introSummary = "DeltaV is an update-centric unified large multimodal model. Instead of regenerating a complete image at every reasoning step, it preserves the visual history and generates only the compact, reasoning-critical changes.";
+  const introSummary = "DeltaV interleaves textual reasoning with compact, history-conditioned visual updates. VU-Tok represents visual transitions, and VU-Router provides variation-aware token budgets during training.";
   const links = {
     github: "https://github.com/Pengjie-W/DeltaV",
     huggingFace: "https://huggingface.co/wpj20000/DeltaV-2B/tree/main",
@@ -58,9 +58,9 @@
     stats.dataset.deltavStats = "true";
 
     [
-      ["55.6%", "fewer newly generated visual tokens", "vs. full-image generation"],
-      ["+3.3%", "multimodal reasoning", "over full-image modeling"],
-      ["1.05M", "StructCoT samples", "across 44 task domains"]
+      ["51.4%", "fewer generated visual tokens", "vs. full-image generation on Struct-CoT"],
+      ["+3.9 pp", "average reasoning accuracy", "over full-image generation across six benchmarks"],
+      ["1.05M", "Struct-CoT samples", "across 44 task domains"]
     ].forEach(([value, label, detail]) => {
       const card = el("div", "deltav-stat-card");
       card.appendChild(el("strong", "deltav-stat-value", value));
