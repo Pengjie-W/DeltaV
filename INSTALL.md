@@ -10,22 +10,21 @@ conda activate deltav
 pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
 
-# 3. (optional, recommended) make the packages importable from anywhere
-pip install -e .          # if a setup is added; otherwise run scripts from the repo root
 ```
 
-All scripts add the repo root to `sys.path`, so running them from the repo root is enough
-even without `pip install -e`.
+Run the scripts from the repository root. For VLMEvalKit, set `DELTAV_REPO` to this repository’s absolute path.
 
-## Optional: compiled deformable-attention op
+## Required: compiled deformable-attention op
 
-TSIM-Tok's encoder uses multi-scale deformable attention. A CUDA op lives under
-`tsim_tok/modules/ops`. Building it is optional (a pure-PyTorch path is used otherwise):
+VU-Tok's encoder uses multi-scale deformable attention. A CUDA op lives under
+`deltav/vu_tok/modules/ops`. Build this required extension before importing the model. Install a CUDA toolkit and GCC/G++ first; set `CUDA_HOME` to the toolkit directory:
 
 ```bash
-cd deltav/tsim_tok/modules/ops
-bash make.sh
+export CUDA_HOME=${CUDA_HOME:-/usr/local/cuda}
+cd deltav/vu_tok/modules/ops
+CC=gcc CXX=g++ bash make.sh
 cd -
+python -c "import MultiScaleDeformableAttention"
 ```
 ## Optional: flash-attention
 
@@ -42,12 +41,12 @@ weights/
   deltav_2b/                 # DeltaV 2B (HF-style dir: config.json + *.safetensors + tokenizer)
 ```
 
-The DINOv2 ViT-B/14 used by the TSIM Router is **not** in this list — it is downloaded
+The DINOv2 ViT-B/14 used by the VU-Router is **not** in this list — it is downloaded
 automatically (see below), so you don't need to place it manually.
 
-## Optional: DINOv2 (TSIM Router visual extractor)
+## Optional: DINOv2 (VU-Router visual extractor)
 
-The TSIM Router and the similarity data step use a frozen **DINOv2 ViT-B/14** to measure
+The VU-Router and the similarity data step use a frozen **DINOv2 ViT-B/14** to measure
 temporal similarity. **By default nothing needs to be configured** — `torch.hub` fetches
 it on first use.
 

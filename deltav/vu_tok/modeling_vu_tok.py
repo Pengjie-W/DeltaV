@@ -28,7 +28,7 @@ import torch.nn.functional as F
 from .modules.mlp import build_mlp
 import math
 from einops import rearrange, repeat
-from .modules_tsim_tok import DeformableTransformerEncoder, VectorQuantizer, Decoder_Transformer, Decoder
+from .modules_vu_tok import DeformableTransformerEncoder, VectorQuantizer, Decoder_Transformer, Decoder
 from deltav.backbone_deltav import Qwen3VLVisionBackbone, Qwen3VLPreTrainedModel
 import json
 from pathlib import Path
@@ -79,16 +79,16 @@ class DecCfg:
     z_channels: int = 512
 
 @dataclass
-class TSIMTokExtraCfg:
+class VUTokExtraCfg:
     gen_cfg: GenCfg = GenCfg()
     vq_cfg: VQCfg = VQCfg()
     enc_cfg: EncCfg = EncCfg()
     dec_cfg: DecCfg = DecCfg()
 
     @staticmethod
-    def load(path: str) -> "TSIMTokExtraCfg":
+    def load(path: str) -> "VUTokExtraCfg":
         obj = json.loads(Path(path).read_text())
-        return TSIMTokExtraCfg(
+        return VUTokExtraCfg(
             gen_cfg=GenCfg(**obj.get("gen_cfg", {})),
             vq_cfg=VQCfg(**obj.get("vq_cfg", {})),
             enc_cfg=EncCfg(**obj.get("enc_cfg", {})),
@@ -136,12 +136,12 @@ def resize_grouped_tokens(
 
     return out
 
-class TSIMTok(Qwen3VLPreTrainedModel):
-    def __init__(self, config, extra_cfg: Optional[TSIMTokExtraCfg] = None, *inputs, **kwargs):
+class VUTok(Qwen3VLPreTrainedModel):
+    def __init__(self, config, extra_cfg: Optional[VUTokExtraCfg] = None, *inputs, **kwargs):
         super().__init__(config, *inputs, **kwargs)
         # Qwen3VLVisionModel
         self.backbone = Qwen3VLVisionBackbone(config)
-        self.extra_cfg = extra_cfg or TSIMTokExtraCfg()
+        self.extra_cfg = extra_cfg or VUTokExtraCfg()
         print(self.extra_cfg)
         g = self.extra_cfg.gen_cfg
         vq = self.extra_cfg.vq_cfg

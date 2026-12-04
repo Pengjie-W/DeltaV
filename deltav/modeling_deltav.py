@@ -65,7 +65,7 @@ from .backbone_deltav import (
     Qwen3VLPreTrainedModel,
     Qwen3VLVisionBackbone,
 )
-from deltav.tsim_tok.modeling_tsim_tok import TSIMTok, TSIMTokExtraCfg, VQCfg
+from deltav.vu_tok.modeling_vu_tok import VUTok, VUTokExtraCfg, VQCfg
 
 from typing import Optional, Dict, Any
 
@@ -255,10 +255,10 @@ class DeltaVModel(Qwen3VLPreTrainedModel):
     config: DeltaVConfig
     _no_split_modules = ["Qwen3VLTextDecoderLayer", "Qwen3VLVisionBlock"]
 
-    def __init__(self, config, extra_cfg: Optional[TSIMTokExtraCfg] = None):
+    def __init__(self, config, extra_cfg: Optional[VUTokExtraCfg] = None):
         super().__init__(config)
         self.vision_extra_cfg = extra_cfg
-        self.visual = TSIMTok._from_config(config.vision_config, extra_cfg=extra_cfg)
+        self.visual = VUTok._from_config(config.vision_config, extra_cfg=extra_cfg)
         self.merger = Qwen3VLVisionPatchMerger(
             config=config.vision_config,
             use_postshuffle_norm=False,

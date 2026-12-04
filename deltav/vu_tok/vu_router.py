@@ -1,4 +1,4 @@
-"""TSIM Router — temporal-similarity driven token-budget allocation (paper Sec. 3.2).
+"""VU-Router — temporal-similarity driven token-budget allocation (paper Sec. 3.2).
 
 Given an ordered sequence of visual states, the router measures temporal similarity
 (TSIM) between each state and its history with a frozen visual extractor (DINOv2),
@@ -55,7 +55,7 @@ def load_dinov2_extractor(visual_extractor_repo_path: str, visual_extractor_ckpt
     return model
 
 
-class TSIMRouter:
+class VURouter:
     """Maps temporal visual variation to an adaptive incremental token budget."""
 
     def __init__(

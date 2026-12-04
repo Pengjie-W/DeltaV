@@ -2,11 +2,10 @@
 """Prepare downloaded public test data for inference, preserving public IDs."""
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
-from evaluate import BENCHMARKS, atomic_json, image_names, load_cache
+from evaluate import BENCHMARKS, atomic_json, load_test_data
 
 
 def prepare_inputs(benchmark, dataset_root, output):
@@ -14,14 +13,9 @@ def prepare_inputs(benchmark, dataset_root, output):
     source = dataset_root / "test" / BENCHMARKS[benchmark]["test_file"]
     if source.resolve() == output.resolve():
         raise ValueError("Do not overwrite the published test file; choose another output path.")
-    records = json.loads(source.read_text(encoding="utf-8"))
-    cache, _ = load_cache(benchmark)
-    if not isinstance(records, list) or len(records) != len(cache):
-        raise ValueError("Downloaded test split does not match the bundled evaluation release.")
+    records, _ = load_test_data(benchmark, dataset_root)
     prepared = []
-    for sample_id, (record, reference) in enumerate(zip(records, cache)):
-        if record.get("input_prompt") != reference["prompt"] or image_names(record.get("input_image", [])) != image_names(reference["reference_image"]):
-            raise ValueError(f"Test release/order mismatch at public ID {sample_id}.")
+    for sample_id, record in enumerate(records):
         result = {**record, "id": sample_id}
         for field in ("input_image", "output_image"):
             paths = []

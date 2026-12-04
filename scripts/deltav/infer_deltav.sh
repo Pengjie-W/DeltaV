@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DeltaV interleaved inference (switch the input dataset with JSON_PATH).
-# If samples carry precomputed `num_tokens`, pass --use_json_num_tokens. Otherwise enable the
-# TSIM Router (--use_tsim_router) to allocate incremental token budgets from temporal similarity.
+# VU-Router allocates incremental token budgets from temporal similarity by default.
+# To use precomputed `num_tokens`, set TOKEN_ARGS="--use_json_num_tokens --strict_num_tokens".
 set -e
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${REPO_ROOT}"
@@ -14,15 +14,15 @@ export MASTER_ADDR=${MASTER_ADDR:-127.0.0.1}
 export TOTAL_GPUS=$(($NODE_COUNT * $PROC_PER_NODE))
 
 MODEL_PATH=${MODEL_PATH:-weights/deltav_2b}
-EXTRA_CFG=${EXTRA_CFG:-configs/tsim_tok_cfg.json}
+EXTRA_CFG=${EXTRA_CFG:-configs/vu_tok_cfg.json}
 JSON_PATH=${JSON_PATH:-data/zebra_infer_sample.json}   # or data/struct_infer_sample.json
 EXP_NAME=${EXP_NAME:-deltav_infer}
 OUT_DIR=${OUT_DIR:-./test_json/${EXP_NAME}}
 
-# Token source: precomputed json tokens (default) OR TSIM Router fallback.
-TOKEN_ARGS=${TOKEN_ARGS:---use_json_num_tokens --strict_num_tokens}
-# To use the router instead, set e.g.:
-#   TOKEN_ARGS="--use_tsim_router --visual_extractor_repo /path/to/dinov2 --visual_extractor_ckpt weights/dinov2/dinov2_vitb14.pth"
+# Token source: VU-Router (default) OR precomputed json tokens.
+TOKEN_ARGS=${TOKEN_ARGS:---use_vu_router}
+# For a local DINOv2 checkout and weights, set e.g.:
+#   TOKEN_ARGS="--use_vu_router --visual_extractor_repo /path/to/dinov2 --visual_extractor_ckpt weights/dinov2/dinov2_vitb14.pth"
 
 # Visualization: leave empty for pure inference/eval (text-only .json output, then
 # merge + extract). To also decode and save the generated images, set e.g.:
@@ -46,7 +46,7 @@ torchrun \
   --final_json ${OUT_DIR}/image_output.json \
   --is_incremental_encoding \
   ${TOKEN_ARGS} \
-  --image_token_num_per_image 145 \
+  --image_token_num_per_image 144 \
   --min_pixels 65536 --max_pixels 1048576 \
   ${VIS_ARGS} \
   ${SHUFFLE_ARGS}

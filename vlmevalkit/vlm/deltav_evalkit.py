@@ -17,8 +17,16 @@ if _deltav_repo and _deltav_repo not in sys.path:
     sys.path.insert(0, _deltav_repo)
 
 from deltav.processing_deltav import DeltaVProcessor
-from deltav.modeling_deltav import DeltaVModel, TSIMTokExtraCfg
+from deltav.modeling_deltav import DeltaVModel, VUTokExtraCfg
 from deltav.configuration_deltav import DeltaVConfig
+import deltav
+
+
+def repo_resource(path):
+    if path is None or os.path.isabs(path):
+        return path
+    root = _deltav_repo or os.path.dirname(os.path.dirname(deltav.__file__))
+    return os.path.join(root, path)
 
 try:
     from vlmeval.vlm.base import BaseModel
@@ -117,7 +125,7 @@ def build_incremental_visual_decode_inputs(
     return first_tokens, interleave_tokens, grid_thw, total_num_images, all_num_tokens
 
 
-class TSIMRouter:
+class VURouter:
     def __init__(
         self,
         visual_extractor_ckpt_path,
@@ -283,6 +291,7 @@ class DeltaV(BaseModel):
     def __init__(self, model_path, extra_cfg_path, **kwargs):
         super().__init__()
         self.model_path = model_path
+        extra_cfg_path = repo_resource(extra_cfg_path)
         self.extra_cfg_path = extra_cfg_path
         self.kwargs = kwargs
 
@@ -313,7 +322,7 @@ class DeltaV(BaseModel):
         self.vl_chat_processor.pad_id = self.tokenizer.vocab.get("<|vision_pad|>")
 
         config = DeltaVConfig.from_pretrained(model_path)
-        self.extra_vision_cfg = TSIMTokExtraCfg.load(extra_cfg_path)
+        self.extra_vision_cfg = VUTokExtraCfg.load(extra_cfg_path)
 
         self.model = DeltaVModel.from_pretrained(
             model_path,
@@ -336,9 +345,9 @@ class DeltaV(BaseModel):
 
         self.token_sampler = None
         visual_extractor_ckpt_path = kwargs.get("visual_extractor_ckpt_path", None)
-        tsim_intervals_path = kwargs.get("tsim_intervals_path", None)
+        tsim_intervals_path = repo_resource(kwargs.get("tsim_intervals_path", None))
         if visual_extractor_ckpt_path is not None and tsim_intervals_path is not None:
-            self.token_sampler = TSIMRouter(
+            self.token_sampler = VURouter(
                 visual_extractor_ckpt_path=visual_extractor_ckpt_path,
                 tsim_intervals_path=tsim_intervals_path,
                 visual_extractor_repo_path=kwargs.get("visual_extractor_repo_path", os.environ.get("VISUAL_EXTRACTOR_REPO", "")),
@@ -673,102 +682,72 @@ class DeltaV(BaseModel):
             past_key_values = None
             generated_text_tokens = []
             generated_image_tokens = []
-            mode = "text"
-            finished = False
-            is_first_token = True
+            cache_position = torch.arange(inputs_embeds.shape[1], device=inputs_embeds.device)
+            first_forward = True
             runtime = 0
+            mode = "text"
+            pending_outputs = None
+            max_image_tokens = min(int(image_token_num_per_image), 144)
+            if max_image_tokens < 1:
+                raise ValueError("image_token_num_per_image must be positive")
+
+            def forward_step(embeddings):
+                nonlocal position_ids, cache_position, past_key_values, first_forward
+                extra = {}
+                if first_forward and has_input_images:
+                    extra = dict(visual_pos_masks=image_mask, deepstack_visual_embeds=deepstack_image_embeds)
+                outputs = mmgpt.language_model(
+                    position_ids=position_ids,
+                    inputs_embeds=embeddings,
+                    cache_position=cache_position,
+                    past_key_values=past_key_values,
+                    use_cache=True,
+                    **extra,
+                )
+                past_key_values = outputs.past_key_values
+                first_forward = False
+                position_ids = position_ids[:, :, -1:] + 1
+                cache_position = cache_position[-1:] + 1
+                return outputs
 
             with torch.inference_mode():
-                while not finished:
+                while True:
                     runtime += 1
                     if runtime > max_runtime:
                         break
                     if mode == "text":
-                        if is_first_token:
-                            cache_position = torch.arange(inputs_embeds.shape[1]).cuda()
-                            outputs = mmgpt.language_model(
-                                position_ids=position_ids,
-                                inputs_embeds=inputs_embeds,
-                                cache_position=cache_position,
-                                past_key_values=past_key_values,
-                                visual_pos_masks=image_mask,
-                                deepstack_visual_embeds=deepstack_image_embeds,
-                                use_cache=True,
-                            )
-                            is_first_token = False
-                        else:
-                            position_ids = position_ids[:, :, -1] + 1
-                            position_ids = position_ids.unsqueeze(-1)
-                            cache_position = cache_position[-1] + 1
-                            cache_position = cache_position.unsqueeze(0)
-
-                            outputs = mmgpt.language_model(
-                                position_ids=position_ids,
-                                inputs_embeds=inputs_embeds,
-                                cache_position=cache_position,
-                                past_key_values=past_key_values,
-                                use_cache=True,
-                            )
-
-                        hidden_states = outputs.last_hidden_state
-                        past_key_values = outputs.past_key_values
-                        logits = mmgpt.lm_head(hidden_states[:, -1])
-                        probs = torch.softmax(logits / temperature, dim=-1)
-                        next_token = torch.argmax(probs, dim=-1, keepdim=True)
+                        outputs = pending_outputs if pending_outputs is not None else forward_step(inputs_embeds)
+                        pending_outputs = None
+                        logits = mmgpt.lm_head(outputs.last_hidden_state[:, -1])
+                        next_token = torch.argmax(torch.softmax(logits / temperature, dim=-1), dim=-1, keepdim=True)
                         token_id = next_token[0, 0].item()
                         generated_text_tokens.append(token_id)
-
-                        token_embed = mmgpt.get_input_embeddings()(next_token.view(-1))
-                        inputs_embeds = token_embed.unsqueeze(1)
-
+                        if token_id == im_end_id:
+                            break
+                        inputs_embeds = mmgpt.get_input_embeddings()(next_token.view(-1)).unsqueeze(1)
                         if token_id == vision_start_id:
                             mode = "image"
-                        elif token_id == im_end_id:
-                            finished = True
-                            break
-
                     else:
                         image_tokens_list = []
-                        for i in range(image_token_num_per_image):
+                        for i in range(max_image_tokens + 1):
                             runtime += 1
-                            position_ids = position_ids[:, :, -1] + 1
-                            position_ids = position_ids.unsqueeze(-1)
-                            cache_position = cache_position[-1] + 1
-                            cache_position = cache_position.unsqueeze(0)
-
-                            outputs = mmgpt.language_model(
-                                position_ids=position_ids,
-                                inputs_embeds=inputs_embeds,
-                                cache_position=cache_position,
-                                past_key_values=past_key_values,
-                                use_cache=True,
-                            )
-                            hidden_states = outputs.last_hidden_state
-                            past_key_values = outputs.past_key_values
-                            output_image_hidden_states = mmgpt.norm(hidden_states[:, -1, :])
-                            logits = mmgpt.vision_head(output_image_hidden_states)
-
-                            probs = torch.softmax(logits / temperature, dim=-1)
-                            next_token = torch.argmax(probs, dim=-1, keepdim=True)
+                            outputs = forward_step(inputs_embeds)
+                            logits = mmgpt.vision_head(mmgpt.norm(outputs.last_hidden_state[:, -1, :]))
                             image_eos_token_id = logits.shape[-1] - 1
-
+                            next_token = torch.argmax(torch.softmax(logits / temperature, dim=-1), dim=-1, keepdim=True)
+                            if i == max_image_tokens:
+                                next_token = torch.full_like(next_token, image_eos_token_id)
                             token_id = next_token[0, 0].item()
+                            inputs_embeds = mmgpt.gen_projector(mmgpt.tok_embeddings(next_token))
                             if token_id == image_eos_token_id:
-                                img_embed = mmgpt.gen_projector(mmgpt.tok_embeddings(next_token))
-                                inputs_embeds = img_embed
                                 break
-
                             image_tokens_list.append(token_id)
-                            img_embed = mmgpt.gen_projector(mmgpt.tok_embeddings(next_token))
-                            inputs_embeds = img_embed
-
-                        if len(image_tokens_list) > 0:
-                            image_tokens = torch.tensor(
-                                image_tokens_list,
-                                dtype=torch.long,
-                                device=device
-                            ).unsqueeze(0)
-                            generated_image_tokens.append(image_tokens)
+                        # Consume the visual end token before returning to the text head.
+                        pending_outputs = forward_step(inputs_embeds)
+                        if image_tokens_list:
+                            generated_image_tokens.append(torch.tensor(
+                                image_tokens_list, dtype=torch.long, device=device
+                            ).unsqueeze(0))
                         mode = "text"
 
         decoded_text = self.vl_chat_processor.tokenizer.decode(generated_text_tokens, skip_special_tokens=True)
@@ -812,7 +791,7 @@ class DeltaV(BaseModel):
                 input_image_path=input_images,
                 temperature=self.kwargs.get('temperature', 1.0),
                 is_incremental_encoding=self.kwargs.get('is_incremental_encoding', False),
-                image_token_num_per_image=self.kwargs.get('image_token_num_per_image', 145),
+                image_token_num_per_image=self.kwargs.get('image_token_num_per_image', 144),
                 sample_num_tokens=self.kwargs.get('sample_num_tokens', None),
                 max_runtime=self.kwargs.get('max_new_tokens', 16384)
             )
@@ -829,7 +808,7 @@ class DeltaV(BaseModel):
                         output_path=output_path,
                         device="cuda",
                         is_incremental_encoding=decode_is_incremental_encoding,
-                        image_token_num_per_image=self.kwargs.get('image_token_num_per_image', 145),
+                        image_token_num_per_image=self.kwargs.get('image_token_num_per_image', 144),
                         input_first_image_tokens=input_first_image_tokens,
                         input_interleave_image_tokens=input_interleave_image_tokens,
                         input_num_tokens=decode_input_num_tokens,

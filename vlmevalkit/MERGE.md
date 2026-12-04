@@ -8,7 +8,7 @@ into upstream files, and (3) make the `deltav` package importable.
 
 `deltav_evalkit.py` imports the model from this repo's `deltav` package
 (`deltav.modeling_deltav`, `deltav.processing_deltav`, `deltav.configuration_deltav`). It keeps its
-**own embedded `TSIMRouter`** (it does NOT import `deltav.tsim_router`), so the two repos
+**own embedded `VURouter`** (it does NOT import `deltav.vu_router`), so the two repos
 stay independent. Make `deltav` importable in one of two ways:
 
 - `pip install -e /path/to/this-repo` (so `import deltav` works), **or**
@@ -38,7 +38,7 @@ with renamed kwargs/env vars). Env vars: `DELTAV_MODEL_PATH`, `DELTAV_EXTRA_CFG_
         qwen3vl_series["DeltaV"] = partial(
             DeltaV,
             model_path=os.environ.get("DELTAV_MODEL_PATH"),
-            extra_cfg_path=os.environ.get("DELTAV_EXTRA_CFG_PATH", "configs/tsim_tok_cfg.json"),
+            extra_cfg_path=os.environ.get("DELTAV_EXTRA_CFG_PATH", "configs/vu_tok_cfg.json"),
             tsim_intervals_path=os.environ.get("DELTAV_TSIM_INTERVALS_PATH", "tools/data_processing/tsim_intervals.json"),
             visual_extractor_ckpt_path=os.environ.get("VISUAL_EXTRACTOR_CKPT"),
             visual_extractor_repo_path=os.environ.get("VISUAL_EXTRACTOR_REPO"),
@@ -51,13 +51,13 @@ with renamed kwargs/env vars). Env vars: `DELTAV_MODEL_PATH`, `DELTAV_EXTRA_CFG_
             use_vllm=False,
             temperature=0.7,
             max_new_tokens=16384,
-            image_token_num_per_image=145,
+            image_token_num_per_image=144,
         )
         supported_VLM["DeltaV"] = qwen3vl_series["DeltaV"]
 ```
 
 > The `visual_extractor_*` kwargs are only needed when a sample has **no** precomputed
-> `num_tokens` and the TSIM Router must allocate budgets. For benchmarks that don't
+> `num_tokens` and the VU-Router must allocate budgets. For benchmarks that don't
 > require visual updates you can omit them.
 
 ## 3. Run
@@ -76,7 +76,7 @@ python run.py --mode eval --data MMBench_DEV_EN --model DeltaV
 | old (SeqImg) | new (DeltaV) |
 |---|---|
 | class `SeqImgVL_Token_Vis` | `DeltaV` |
-| class `DinoTokenSampler` | `TSIMRouter` |
+| class `DinoTokenSampler` | `VURouter` |
 | registered name `SeqImg-VL-Token` | `DeltaV` |
 | env `SEQIMGVL_MODEL_PATH` | `DELTAV_MODEL_PATH` |
 | kwarg `dino_ckpt_path` | `visual_extractor_ckpt_path` |

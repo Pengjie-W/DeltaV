@@ -1,12 +1,12 @@
 # Core (DeltaV inference)
 torch>=2.1
 torchvision
-transformers==4.57.0        # pinned: supports Qwen3-VL and still exposes DefaultFastImageProcessorKwargs (removed in transformers 5.x)
+transformers==4.57.0        # Qwen3-VL and DefaultFastImageProcessorKwargs
 accelerate>=0.34
 einops
 numpy
 scipy
-scikit-image               # SSIM for the TSIM Router similarity pipeline
+scikit-image               # SSIM for the VU-Router similarity pipeline
 Pillow
 timm
 safetensors
@@ -22,10 +22,9 @@ pandas
 # Understanding benchmarks via VLMEvalKit
 tabulate
 
-# Optional, performance only:
-# flash-attn            # faster attention (build against your CUDA/torch)
-# MultiScaleDeformableAttention  # compiled op under tsim_tok/modules/ops (see INSTALL.md);
-#                                # a pure-PyTorch fallback is used if not built.
+# Required CUDA extensions (install after PyTorch; see INSTALL.md):
+# MultiScaleDeformableAttention: build deltav/vu_tok/modules/ops/make.sh
+# flash-attn: optional for inference
 
 # StructCoT/Zebra-CoT scoring uses only the Python 3.10+ standard library.
 # Install modelscope separately only when downloading the public test data.

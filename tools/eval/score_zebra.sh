@@ -6,5 +6,5 @@ INPUT_FILE=${INPUT_FILE:-./test_json/deltav_infer/image_output.json}
 OUT_DIR=${OUT_DIR:-"$(dirname "${INPUT_FILE}")/eval_zebracot"}
 python tools/eval/evaluate.py --benchmark zebracot \
   --predictions "${INPUT_FILE}" --output_dir "${OUT_DIR}" \
-  --judge_model "${JUDGE_MODEL:-qwen2.5-72b-instruct}" \
+  --judge_model "${JUDGE_MODEL:-gpt-4o-mini}" \
   --max_workers "${MAX_WORKERS:-8}" "$@"
