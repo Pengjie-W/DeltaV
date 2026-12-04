@@ -44,7 +44,8 @@ body {
   max-width: 840px;
   margin: 0 auto;
   color: var(--deltav-ink);
-  font-size: clamp(3rem, 7.5vw, 6.6rem);
+  font-size: clamp(1.5rem, 5.7vw, 4.6rem);
+  white-space: nowrap;
   font-weight: 500;
   letter-spacing: -0.065em;
   line-height: 0.94;
@@ -412,7 +413,7 @@ body {
 
 @media (max-width: 720px) {
   #introduction h1[data-vimo-title="true"] {
-    font-size: clamp(2.8rem, 14vw, 4.5rem);
+    font-size: clamp(1.25rem, 5.7vw, 2.8rem);
   }
 
   .mdx-content .deltav-stat-grid {
